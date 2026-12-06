@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>〈從眾效應〉互動寫作審題室｜國中國文寫作教學</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    /* 基礎字體與三段教室投影縮放控制 */
+    html {
+      font-size: 17px;
+    }
+    html.font-large {
+      font-size: 20px;
+    }
+    html.font-xlarge {
+      font-size: 23px;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, label {
+      touch-action: manipulation;
+    }
+
+    /* 互動螢光筆樣式（高對比） */
+    .hl-btn {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: inline;
+      line-height: 2;
+      font-weight: 700;
+    }
+    .hl-blue {
+      background-color: #DBEAFE;
+      color: #1E3A8A;
+      border-bottom: 3px solid #2563EB;
+    }
+    .hl-blue:hover, .hl-blue.active {
+      background-color: #2563EB;
+      color: #FFFFFF;
+    }
+    .hl-teal {
+      background-color: #CCFBF1;
+      color: #134E4A;
+      border-bottom: 3px solid #0D9488;
+    }
+    .hl-teal:hover, .hl-teal.active {
+      background-color: #0D9488;
+      color: #FFFFFF;
+    }
+    .hl-amber {
+      background-color: #FEF3C7;
+      color: #78350F;
+      border-bottom: 3px solid #D97706;
+    }
+    .hl-amber:hover, .hl-amber.active {
+      background-color: #D97706;
+      color: #FFFFFF;
+    }
+    .hl-rose {
+      background-color: #FFE4E6;
+      color: #881337;
+      border-bottom: 3px solid #E11D48;
+    }
+    .hl-rose:hover, .hl-rose.active {
+      background-color: #E11D48;
+      color: #FFFFFF;
+    }
+    .hl-purple {
+      background-color: #EDE9FE;
+      color: #4C1D95;
+      border-bottom: 3px solid #7C3AED;
+    }
+    .hl-purple:hover, .hl-purple.active {
+      background-color: #7C3AED;
+      color: #FFFFFF;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部橫幅 + 教室投影字體縮放工具列 -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-5 sm:py-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span class="inline-block bg-blue-500/30 border border-blue-300/40 text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-2">
+            國中國文寫作測驗｜審題與思辨引導
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-wide">
+            從眾效應：雙實驗分析與觀點寫作
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base mt-1">
+            歸納兩項實驗共通處 × 結合真實生活經驗 × 提出獨立思辨見解
+          </p>
+        </div>
+
+        <!-- 教室投影字體切換器 -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-2 flex flex-wrap items-center gap-1.5 self-start lg:self-auto">
+          <span class="text-xs sm:text-sm font-bold text-blue-100 px-2">🔍 投影字體：</span>
+          <button onclick="setFontSize('normal', this)"
+            class="font-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 transition">
+            標準
+          </button>
+          <button onclick="setFontSize('large', this)"
+            class="font-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 text-white hover:bg-white/25 transition">
+            教室大字
+          </button>
+          <button onclick="setFontSize('xlarge', this)"
+            class="font-btn min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 text-white hover:bg-white/25 transition">
+            後排特大
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 響應式分頁導覽列 -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-2 sm:px-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5" role="tablist">
+        <button onclick="switchTab('diagnose')" id="nav-diagnose"
+          class="tab-btn min-h-[48px] px-3 py-2 rounded-xl text-sm sm:text-base font-black transition-all bg-blue-700 text-white shadow-sm">
+          1. 原題拆解與診斷
+        </button>
+        <button onclick="switchTab('lab')" id="nav-lab"
+          class="tab-btn min-h-[48px] px-3 py-2 rounded-xl text-sm sm:text-base font-black transition-all text-slate-700 hover:bg-blue-50">
+          2. 從眾思考實驗室
+        </button>
+        <button onclick="switchTab('structure')" id="nav-structure"
+          class="tab-btn min-h-[48px] px-3 py-2 rounded-xl text-sm sm:text-base font-black transition-all text-slate-700 hover:bg-blue-50">
+          3. 四段解題鷹架
+        </button>
+        <button onclick="switchTab('checklist')" id="nav-checklist"
+          class="tab-btn min-h-[48px] px-3 py-2 rounded-xl text-sm sm:text-base font-black transition-all text-slate-700 hover:bg-blue-50">
+          4. 扣題避雷自檢
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+    <!-- ==================== 關卡一：原題拆解與診斷 ==================== -->
+    <section id="tab-diagnose" class="tab-panel fade-in space-y-6">
+
+      <!-- 原題全文與向量圖示 -->
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <span>📜</span> 題本原題全文（點選彩色字句拆解任務）
+          </h2>
+          <button onclick="toggleAllNotes()" id="btn-toggle-notes"
+            class="min-h-[46px] px-4 py-2 text-sm sm:text-base font-bold rounded-xl bg-blue-100 text-blue-900 hover:bg-blue-200 transition">
+            展開全部審題筆記
+          </button>
+        </div>
+
+        <!-- 模擬考卷區塊 -->
+        <div class="bg-slate-50 border-2 border-dashed border-slate-400 rounded-2xl p-5 sm:p-7 text-base sm:text-lg leading-relaxed text-slate-900 space-y-5">
+          <p class="font-bold text-slate-700">
+            請依照題意作答。測驗時間為50分鐘，請注意作答時間的控制。<br />
+            請先閱讀以下資訊，並按題意要求完成一篇文章。
+          </p>
+
+          <!-- 實驗一 + 線段圖 -->
+          <div class="bg-white rounded-xl border border-slate-300 p-4 sm:p-5 space-y-4">
+            <h3 class="text-lg sm:text-xl font-black text-blue-900 border-l-4 border-blue-600 pl-3">實驗一</h3>
+            <p>
+              每次實驗皆有一名受試者及六位偽裝成受試者的工作人員。實驗開始後，實驗者會向所有人展示一條標準直線X（如圖一），同時向所有人出示用於比較長度的其他三條直線A、B、C，其中有一條和標準直線X長度一樣（如圖二）。接著讓所有人說出圖二中與X長度一樣的直線。
+              <span class="hl-btn hl-blue" onclick="showHighlightNote('exp1', this)">結果發現，先讓六位工作人員故意回答出一樣的錯誤答案，最後再由受試者回答時，大概有 3/4 的受試者會遵從其他工作人員的錯誤答案。</span>
+            </p>
+
+            <!-- 清晰向量 SVG：圖一與圖二 -->
+            <div class="flex flex-wrap justify-center items-end gap-6 sm:gap-10 py-3 bg-slate-50 rounded-xl border border-slate-200">
+              <!-- 圖一 -->
+              <div class="flex flex-col items-center">
+                <svg width="120" height="170" viewBox="0 0 120 170" class="bg-white border-2 border-slate-400 rounded shadow-sm" aria-label="圖一：標準直線X">
+                  <line x1="60" y1="32" x2="60" y2="132" stroke="#0F172A" stroke-width="6" stroke-linecap="square" />
+                  <text x="60" y="158" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">X</text>
+                </svg>
+                <span class="mt-2 font-bold text-slate-700 text-sm sm:text-base">圖一</span>
+              </div>
+
+              <!-- 圖二 -->
+              <div class="flex flex-col items-center">
+                <svg width="160" height="170" viewBox="0 0 160 170" class="bg-white border-2 border-slate-400 rounded shadow-sm" aria-label="圖二：比較直線A、B、C">
+                  <!-- A: 較短 (72px) -->
+                  <line x1="36" y1="60" x2="36" y2="132" stroke="#0F172A" stroke-width="6" stroke-linecap="square" />
+                  <text x="36" y="158" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">A</text>
+                  <!-- B: 較長 (120px) -->
+                  <line x1="80" y1="12" x2="80" y2="132" stroke="#0F172A" stroke-width="6" stroke-linecap="square" />
+                  <text x="80" y="158" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">B</text>
+                  <!-- C: 與 X 等長 (100px) -->
+                  <line x1="124" y1="32" x2="124" y2="132" stroke="#0F172A" stroke-width="6" stroke-linecap="square" />
+                  <text x="124" y="158" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">C</text>
+                </svg>
+                <span class="mt-2 font-bold text-slate-700 text-sm sm:text-base">圖二</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 實驗二 -->
+          <div class="bg-white rounded-xl border border-slate-300 p-4 sm:p-5 space-y-3">
+            <h3 class="text-lg sm:text-xl font-black text-teal-900 border-l-4 border-teal-600 pl-3">實驗二</h3>
+            <p>
+              實驗室中有一名受試者及九位偽裝成受試者的工作人員，這九位工作人員會隨著叫號的嗶嗶聲起立再坐下，藉此觀察受試者是否會跟著起立。實驗的過程，九名工作人員會陸續離開，並加入更多的不知情人士參與。
+              <span class="hl-btn hl-teal" onclick="showHighlightNote('exp2', this)">結果發現，這名受試者在第三次嗶嗶聲響起時，便跟著工作人員一同起立坐下，就算後來工作人員都離開了，這名受試者還是會隨著嗶嗶聲起立坐下，而之後加入的不知情人士也都隨著他起立坐下，變成大家跟從的準則。</span>
+            </p>
+          </div>
+
+          <!-- 寫作要求 -->
+          <div class="bg-amber-50 rounded-xl border-2 border-amber-300 p-4 sm:p-5 space-y-3">
+            <p class="font-black text-slate-900">
+              <span class="hl-btn hl-amber" onclick="showHighlightNote('task1', this)">請分析說明以上兩項實驗的共通之處</span>，並
+              <span class="hl-btn hl-rose" onclick="showHighlightNote('task2', this)">就你的經驗或見聞為例</span>，
+              <span class="hl-btn hl-purple" onclick="showHighlightNote('task3', this)">闡述個人的想法、見解</span>。
+            </p>
+            <div class="text-sm sm:text-base font-bold text-slate-700 pt-2 border-t border-amber-200 space-y-1">
+              <p>※不可在文中洩漏私人身分</p>
+              <p>※不可使用詩歌體</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動審題解析盒 -->
+        <div id="highlight-feedback" class="mt-5 p-5 rounded-2xl bg-blue-50 border-2 border-blue-200 text-slate-800 text-base sm:text-lg font-medium">
+          👆 請點選上方考卷中任一<strong>彩色底線字句</strong>，立即查看對應的審題重點與高分提示！
+        </div>
+
+        <!-- 一鍵展開的全部審題筆記 -->
+        <div id="all-notes-box" class="hidden mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 fade-in">
+          <div class="p-4 rounded-xl bg-blue-50 border-2 border-blue-200">
+            <h4 class="font-black text-blue-900 mb-1">🔬 實驗一關鍵（阿希線段實驗）</h4>
+            <p class="text-sm sm:text-base text-slate-800">明明肉眼就能看出答案是 C，卻因多數人故意答錯，導致高達 3/4 的人放棄正確判斷，展現<strong>「群體壓力迫使個人屈服」</strong>。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-teal-50 border-2 border-teal-200">
+            <h4 class="font-black text-teal-900 mb-1">🔔 實驗二關鍵（嗶嗶聲起立實驗）</h4>
+            <p class="text-sm sm:text-base text-slate-800">沒人解釋為何要起立，受試者卻自動模仿，甚至在原發起者離開後仍持續執行並影響新人，展現<strong>「盲目模仿內化成群體準則」</strong>。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border-2 border-amber-200">
+            <h4 class="font-black text-amber-900 mb-1">🎯 任務一：分析兩項實驗的共通之處</h4>
+            <p class="text-sm sm:text-base text-slate-800">不能只抄寫實驗過程！必須用自己的話歸納出核心現象——<strong>「從眾效應」</strong>（害怕異類、渴望融入群體，因而放棄獨立思考）。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border-2 border-rose-200">
+            <h4 class="font-black text-rose-900 mb-1">✍️ 任務二＋三：舉例 ＋ 個人見解</h4>
+            <p class="text-sm sm:text-base text-slate-800">舉 1 個具體的生活經驗或社會見聞（如流行跟風、網路公審、班級表決），最後提出<strong>有層次的見解</strong>（分辨良性順應 vs. 盲目從眾）。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 閱卷官實戰診斷 -->
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">🧐 閱卷官實戰：這些寫法能拿高分嗎？</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">點擊判斷以下 4 個常見作答盲點，避開扣分地雷！</p>
+          </div>
+          <div class="text-base font-black bg-blue-100 text-blue-900 px-4 py-2 rounded-full self-start sm:self-auto">
+            答對：<span id="quiz-score">0</span> / 4
+          </div>
+        </div>
+
+        <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡二：從眾思考實驗室 ==================== -->
+    <section id="tab-lab" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">🧠 從眾思考實驗室：三步拼出六級分核心論點</h2>
+        <p class="text-base text-slate-600 mb-6">
+          這題不需自訂題目，但必須完整涵蓋<strong>「共通點 → 生活實例 → 進階見解」</strong>。點選下方靈感標籤（或自行輸入），快速組合你的文章主軸！
+        </p>
+
+        <div class="space-y-6">
+          <!-- Step 1 -->
+          <div class="p-5 rounded-2xl bg-blue-50/70 border-2 border-blue-200">
+            <label class="block font-black text-blue-950 text-base sm:text-lg mb-3">
+              Step 1. 你如何一句話歸納「兩項實驗的共通之處」？
+            </label>
+            <div class="flex flex-wrap gap-2 mb-3" id="chips-common"></div>
+            <input type="text" id="input-common" oninput="updateThesis()"
+              placeholder="例如：人在群體壓力與渴望歸屬感的驅使下，容易放棄獨立思考而盲目跟從多數人"
+              class="w-full min-h-[48px] px-4 py-2.5 text-base rounded-xl border-2 border-blue-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-5 rounded-2xl bg-rose-50/70 border-2 border-rose-200">
+            <label class="block font-black text-rose-950 text-base sm:text-lg mb-3">
+              Step 2. 挑選一個貼近真實的「個人經驗或社會見聞」：
+            </label>
+            <div class="flex flex-wrap gap-2 mb-3" id="chips-example"></div>
+            <input type="text" id="input-example" oninput="updateThesis()"
+              placeholder="例如：班級討論畢旅地點時，明明有不同想法卻怕被當異類而跟著舉手"
+              class="w-full min-h-[48px] px-4 py-2.5 text-base rounded-xl border-2 border-rose-300 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-5 rounded-2xl bg-purple-50/70 border-2 border-purple-200">
+            <label class="block font-black text-purple-950 text-base sm:text-lg mb-3">
+              Step 3. 提出有深度的「個人見解」（進階加分：區分良性與盲目從眾）：
+            </label>
+            <div class="flex flex-wrap gap-2 mb-3" id="chips-view"></div>
+            <input type="text" id="input-view" oninput="updateThesis()"
+              placeholder="例如：適度順應群體有助於建立秩序，但面對是非對錯時，更應保有查證與獨立思考的勇氣"
+              class="w-full min-h-[48px] px-4 py-2.5 text-base rounded-xl border-2 border-purple-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+        </div>
+
+        <!-- 生成的核心論點盒 -->
+        <div class="mt-6 p-5 rounded-2xl bg-gradient-to-r from-blue-100 to-indigo-100 border-2 border-blue-400">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <span class="text-base font-black text-blue-950">🌟 你的專屬寫作核心主軸</span>
+            <button onclick="copyThesis()"
+              class="min-h-[46px] px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold rounded-xl shadow-sm transition">
+              📋 複製核心主軸
+            </button>
+          </div>
+          <p id="thesis-output" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed bg-white p-4 rounded-xl border border-blue-200">
+            兩項實驗皆揭示了人類在群體壓力下容易盲目跟從的「從眾效應」。回想生活經驗，我們常因害怕成為異類而放棄表達真實意見；因此，我們雖可順應良善的群體秩序，但面對是非對錯時，更應保有獨立思考與說不的勇氣。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡三：四段解題鷹架 ==================== -->
+    <section id="tab-structure" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">📐 六級分四段式寫作鷹架</h2>
+          <span class="inline-block bg-amber-100 text-amber-900 text-sm font-black px-3 py-1 rounded-full self-start sm:self-auto">
+            📌 提醒：本題為引導寫作，不需自訂題目，直接空兩格開寫！
+          </span>
+        </div>
+        <p class="text-base text-slate-600 mb-5">
+          依照「分析共通處 → 舉出實例 → 深入思辨 → 總結昇華」的節奏，讓閱卷老師一眼看見你的邏輯與深度。
+        </p>
+
+        <!-- RWD 篇幅比例條 -->
+        <div class="mb-6">
+          <div class="flex h-10 rounded-xl overflow-hidden font-black text-xs sm:text-sm text-white shadow-inner">
+            <div class="bg-blue-600 flex items-center justify-center" style="width: 20%">
+              <span class="hidden sm:inline">起：歸納共通處 20%</span>
+              <span class="sm:hidden">起 20%</span>
+            </div>
+            <div class="bg-rose-600 flex items-center justify-center" style="width: 35%">
+              <span class="hidden sm:inline">承：經驗／見聞實例 35%</span>
+              <span class="sm:hidden">承 35%</span>
+            </div>
+            <div class="bg-purple-600 flex items-center justify-center" style="width: 30%">
+              <span class="hidden sm:inline">轉：雙面思辨見解 30%</span>
+              <span class="sm:hidden">轉 30%</span>
+            </div>
+            <div class="bg-slate-700 flex items-center justify-center" style="width: 15%">
+              <span class="hidden sm:inline">合 15%</span>
+              <span class="sm:hidden">合</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs font-bold text-slate-600 sm:hidden">
+            <span><strong class="text-blue-700">■ 起 20%</strong> 歸納共通處</span>
+            <span><strong class="text-rose-700">■ 承 35%</strong> 經驗／見聞</span>
+            <span><strong class="text-purple-700">■ 轉 30%</strong> 思辨見解</span>
+            <span><strong class="text-slate-700">■ 合 15%</strong> 總結期許</span>
+          </div>
+        </div>
+
+        <!-- 四段卡片容器 -->
+        <div class="space-y-5" id="scaffold-cards"></div>
+
+        <!-- 一鍵彙整複製 -->
+        <div class="mt-6 pt-5 border-t-2 border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <p class="text-sm sm:text-base text-slate-600 font-medium">填寫完各段構想後，點選按鈕即可一鍵整理成完整寫作大綱：</p>
+          <button onclick="copyOutline()"
+            class="min-h-[48px] px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-base font-black rounded-xl shadow-sm transition">
+            📄 一鍵彙整並複製大綱
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 關卡四：扣題避雷自檢 ==================== -->
+    <section id="tab-checklist" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">✅ 交卷前：扣題與高分自檢表</h2>
+            <p class="text-base text-slate-600 mt-1">逐項勾選確認，確保三大任務都有完成且不踩雷！</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs sm:text-sm font-bold text-slate-500 block">扣題完成度</span>
+            <span id="check-percent" class="text-3xl font-black text-blue-700">0%</span>
+          </div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden mb-6">
+          <div id="check-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 清單容器 -->
+        <div id="checklist-items" class="space-y-3"></div>
+
+        <!-- 動態回饋 -->
+        <div id="check-feedback" class="mt-6 p-5 rounded-2xl bg-slate-100 text-slate-800 font-bold text-base sm:text-lg">
+          勾選上方檢查項目，檢視你的作文準備度！
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-slate-200/80 border-t border-slate-300 py-4 text-center text-sm text-slate-600 font-medium">
+    國中國文寫作互動教學網頁｜〈從眾效應〉雙實驗審題與思辨架構
+  </footer>
+
+  <!-- Toast 提示框 -->
+  <div id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-6 py-3.5 rounded-full text-base font-bold shadow-xl">
+    已複製到剪貼簿！
+  </div>
+
+  <!-- ==================== 互動腳本 ==================== -->
+  <script>
+    // ---------- 1. 教室投影字體縮放 ----------
+    function setFontSize(mode, btn) {
+      const html = document.documentElement;
+      html.classList.remove('font-large', 'font-xlarge');
+      if (mode === 'large') html.classList.add('font-large');
+      if (mode === 'xlarge') html.classList.add('font-xlarge');
+
+      document.querySelectorAll('.font-btn').forEach(b => {
+        b.classList.remove('bg-white', 'text-slate-900');
+        b.classList.add('bg-white/15', 'text-white');
+      });
+      if (btn) {
+        btn.classList.remove('bg-white/15', 'text-white');
+        btn.classList.add('bg-white', 'text-slate-900');
+      }
+    }
+
+    // ---------- 2. 分頁切換 ----------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-blue-700', 'text-white', 'shadow-sm');
+        b.classList.add('text-slate-700', 'hover:bg-blue-50');
+      });
+      const activeBtn = document.getElementById('nav-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-700', 'hover:bg-blue-50');
+        activeBtn.classList.add('bg-blue-700', 'text-white', 'shadow-sm');
+      }
+
+      if (window.innerWidth < 768) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ---------- 3. 原題螢光筆拆解 ----------
+    const highlightData = {
+      exp1: {
+        title: '🔬 實驗一重點：明知是錯的，卻向群體低頭',
+        text: '直線長度一目了然，但當六位工作人員都給出錯誤答案時，高達 3/4 的受試者選擇違背自己的眼睛。這代表「同儕與群體壓力」會動搖個人的是非判斷。',
+        style: 'bg-blue-50 border-blue-400 text-blue-950'
+      },
+      exp2: {
+        title: '🔔 實驗二重點：不知為何而做，卻成為群體準則',
+        text: '即使沒人規定聽到嗶嗶聲要起立，受試者仍自動模仿；更驚人的是，當原本的發起者全離開後，這個無意義的行為反而變成新人的「標準規範」，顯示盲從具有傳染與延續性。',
+        style: 'bg-teal-50 border-teal-400 text-teal-950'
+      },
+      task1: {
+        title: '🎯 寫作任務一：分析說明「兩項實驗的共通之處」',
+        text: '切忌把實驗一、二的題目文字重抄一遍！請用精簡的話點出兩者的共同核心——「從眾效應」：人們出於害怕孤立、追求安全感或逃避思考，容易盲目跟隨多數人的言行。',
+        style: 'bg-amber-50 border-amber-400 text-amber-950'
+      },
+      task2: {
+        title: '✍️ 寫作任務二：就「你的經驗或見聞」為例',
+        text: '必須舉出具體事例！可以是親身經歷（如跟風買流行物、班會不敢投反對票、盲目排隊名店），或社會見聞（如網路未查證就跟著公審、假新聞瘋傳）。重點是寫出「當下的心理掙扎或後果」。',
+        style: 'bg-rose-50 border-rose-400 text-rose-950'
+      },
+      task3: {
+        title: '💡 寫作任務三：闡述「個人的想法、見解」',
+        text: '拿六級分的關鍵在「思辨深度」！除了提醒自己「不要盲從」，更可以進一步區分：良性的順應（如遵守排隊秩序、學習優良風氣）與惡性的盲從（如霸凌旁觀、網路獵巫）有何不同？',
+        style: 'bg-purple-50 border-purple-400 text-purple-950'
+      }
+    };
+
+    function showHighlightNote(key, el) {
+      document.querySelectorAll('.hl-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const data = highlightData[key];
+      const box = document.getElementById('highlight-feedback');
+      if (!data || !box) return;
+
+      box.className = 'mt-5 p-5 rounded-2xl border-2 text-base sm:text-lg fade-in ' + data.style;
+      box.innerHTML = `<div class="font-black mb-1.5">${data.title}</div><div class="leading-relaxed">${data.text}</div>`;
+    }
+
+    function toggleAllNotes() {
+      const box = document.getElementById('all-notes-box');
+      const btn = document.getElementById('btn-toggle-notes');
+      if (!box || !btn) return;
+      const isHidden = box.classList.toggle('hidden');
+      btn.textContent = isHidden ? '展開全部審題筆記' : '收合全部審題筆記';
+    }
+
+    // ---------- 4. 閱卷官實戰測驗 ----------
+    const quizList = [
+      {
+        q: '【盲點 1】小安在第一段把「實驗一」和「實驗二」的過程一字不漏重抄了兩百字，才寫了一句「這就是從眾效應」。',
+        options: ['很詳細，能讓閱卷老師看懂', '扣分地雷：過度抄寫題幹，缺乏「分析歸納」'],
+        answer: 1,
+        explain: '題目要求「分析說明共通之處」，不是抄寫實驗報告！應精簡濃縮成 2～3 句，直接點出兩者背後的群體心理與盲從現象。'
+      },
+      {
+        q: '【盲點 2】小宇整篇文章只寫「從眾效應很可怕，大家一定要有主見，千萬不要跟著別人做」，但完全沒舉任何生活例子。',
+        options: ['道理很正確，可以拿五級分', '扣分地雷：漏掉「舉經驗或見聞為例」的任務，內容空洞'],
+        answer: 1,
+        explain: '題目明確要求「就你的經驗或見聞為例」！缺少具體事例就像只講大道理的口號，很難突破四級分。'
+      },
+      {
+        q: '【盲點 3】小涵舉了自己曾跟著網路風向留言批評一位網紅，後來真相大白才深感愧疚的經驗，並反思「在按讚與留言前應先查證」。',
+        options: ['極佳取材！真實具體、扣緊從眾心理又有深刻反思', '不行，網路事件不能當作文例子'],
+        answer: 0,
+        explain: '非常棒的取材！網路跟風與群體公審正是現代最鮮明的從眾見聞，搭配親身反思，極具說服力與時代感。'
+      },
+      {
+        q: '【盲點 4】阿凱在第三段提出：從眾不全是壞事，像是排隊禮讓、遵守交通規則是良性順應；但面對霸凌或是非不分時，就必須勇敢拒絕盲從。',
+        options: ['六級分思辨！具備雙面視角，層次高人一等', '立場不堅定，應該只寫從眾的壞處'],
+        answer: 0,
+        explain: '高分關鍵就在這裡！能跳脫非黑即白的二元思維，清楚界定「何時該順應群體、何時該堅持己見」，正是六級分議論文的核心亮點。'
+      }
+    ];
+
+    const quizAnswered = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      container.innerHTML = quizList.map((item, idx) => `
+        <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50">
+          <p class="font-bold text-slate-900 text-base sm:text-lg mb-3 leading-relaxed">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="answerQuiz(${idx}, ${oIdx})" id="q-${idx}-opt-${oIdx}"
+                class="min-h-[48px] text-left px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-blue-50 text-sm sm:text-base font-bold text-slate-800 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="q-fb-${idx}" class="hidden mt-3 p-4 rounded-xl text-sm sm:text-base leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      const item = quizList[qIdx];
+      const isCorrect = oIdx === item.answer;
+      quizAnswered[qIdx] = isCorrect;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+        if (!btn) return;
+        btn.classList.remove('border-emerald-600', 'bg-emerald-50', 'text-emerald-950', 'border-rose-500', 'bg-rose-50', 'text-rose-950');
+        if (idx === oIdx) {
+          btn.classList.add(
+            isCorrect ? 'border-emerald-600' : 'border-rose-500',
+            isCorrect ? 'bg-emerald-50' : 'bg-rose-50',
+            isCorrect ? 'text-emerald-950' : 'text-rose-950'
+          );
+        }
+      });
+
+      const fb = document.getElementById(`q-fb-${qIdx}`);
+      if (fb) {
+        fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-950', 'bg-rose-100', 'text-rose-950');
+        fb.classList.add(isCorrect ? 'bg-emerald-100' : 'bg-rose-100', isCorrect ? 'text-emerald-950' : 'text-rose-950');
+        fb.innerHTML = `<strong>${isCorrect ? '✅ 判斷精準！' : '❌ 再想想看喔！'}</strong> ${item.explain}`;
+      }
+
+      const score = Object.values(quizAnswered).filter(Boolean).length;
+      const scoreEl = document.getElementById('quiz-score');
+      if (scoreEl) scoreEl.textContent = score;
+    }
+
+    // ---------- 5. 從眾思考實驗室 ----------
+    const chipPresets = {
+      common: [
+        '人在群體壓力與害怕孤立的心理下，容易放棄獨立思考而盲目跟從多數人',
+        '當周遭人都做出相同行為時，個人會懷疑自己的判斷，甚至讓錯誤變成準則',
+        '人們渴望融入群體的安全感，常在不知情或未查證的情況下隨波逐流'
+      ],
+      example: [
+        '班級討論表決時，明明有不同意見，卻因多數人已舉手而默默順從',
+        '社群媒體上常見網友未查證真相，就跟著風向集體留言公審當事人',
+        '看到街上大排長龍的網紅名店，不知賣什麼卻也跟著排隊搶購',
+        '面對同儕排擠特定同學時，因害怕自己成為下一個目標而選擇沉默旁觀'
+      ],
+      view: [
+        '適度順應群體有助於建立社會秩序，但面對是非對錯時，必須保有獨立思考的勇氣',
+        '在資訊爆炸的時代，我們應先停下來查證真偽，不讓自己成為盲目風向的推手',
+        '真正的成熟不是處處反對多數人，而是能分辨「良性合作」與「盲目從眾」的界線'
+      ]
+    };
+
+    function renderChips() {
+      ['common', 'example', 'view'].forEach(type => {
+        const wrap = document.getElementById('chips-' + type);
+        if (!wrap) return;
+        wrap.innerHTML = chipPresets[type].map(text => `
+          <button type="button" onclick="selectChip('${type}', '${text}')"
+            class="min-h-[42px] px-3.5 py-2 rounded-xl text-sm sm:text-base font-bold bg-white border-2 border-slate-300 text-slate-800 hover:bg-blue-700 hover:text-white hover:border-blue-700 transition text-left">
+            + ${text}
+          </button>
+        `).join('');
+      });
+    }
+
+    function selectChip(type, text) {
+      const input = document.getElementById('input-' + type);
+      if (input) {
+        input.value = text;
+        updateThesis();
+      }
+    }
+
+    function updateThesis() {
+      const common = document.getElementById('input-common')?.value.trim() || '人在群體壓力下容易放棄獨立思考而盲目跟從多數人';
+      const example = document.getElementById('input-example')?.value.trim() || '生活與網路中常見的跟風與不敢表達異議的現象';
+      const view = document.getElementById('input-view')?.value.trim() || '適度順應群體有助於合作，但面對是非對錯時更應保有獨立思考與查證的勇氣';
+
+      const out = document.getElementById('thesis-output');
+      if (out) {
+        out.textContent = `兩項實驗的共通之處在於「${common}」。正如「${example}」所呈現的情況，這提醒了我們：「${view}」。`;
+      }
+    }
+
+    function copyThesis() {
+      const text = document.getElementById('thesis-output')?.textContent || '';
+      copyToClipboard(text, '已複製你的核心主軸！');
+    }
+
+    // ---------- 6. 四段解題鷹架 ----------
+    const scaffoldData = [
+      {
+        id: 'p1',
+        tag: '第一段｜起（約 20%）',
+        title: '精簡歸納「兩項實驗的共通之處」',
+        color: 'border-blue-300 bg-blue-50/40',
+        tip: '用自己的話點出實驗一（放棄正確判斷）與實驗二（盲目模仿成準則）背後的共同心理——「從眾效應」，切忌照抄題幹。',
+        example: '上述兩項實驗雖情境不同，卻共同揭示了人類深層的「從眾效應」：無論是為了避免與多數人唱反調而違背眼見為憑的事實，或是在不明究理下模仿他人並將其奉為準則，都展現了人在群體壓力與歸屬感驅使下，極易放棄獨立思考的傾向。',
+        pitfall: '❌ 避雷：不要把題目裡的「六位工作人員、九位工作人員、嗶嗶聲」全部重抄一次！',
+        placeholder: '寫下你對兩項實驗共通處的歸納……'
+      },
+      {
+        id: 'p2',
+        tag: '第二段｜承（約 35%）',
+        title: '舉出具體的「個人經驗或社會見聞」',
+        color: 'border-rose-300 bg-rose-50/40',
+        tip: '詳述 1 個真實且有畫面感的事例（校園、消費或網路事件皆可），描寫當下「為什麼會跟著做」以及「最後的結果或衝擊」。',
+        example: '這樣的情景在日常生活中屢見不鮮。前陣子社群平台上流傳一段斷章取義的影片，留言區一片撻伐聲浪。當時我尚未查證前因後果，便在憤怒的情緒與萬人按讚的氛圍下，跟著留下指責的字句。直到幾天後完整影片曝光，真相徹底反轉，我才驚覺自己竟成了網路盲從的推手之一。',
+        pitfall: '❌ 避雷：不要一次堆砌三四個流水帳例子，不如挑一個深入刻畫心理轉折！',
+        placeholder: '寫下你要舉的親身經驗或社會見聞……'
+      },
+      {
+        id: 'p3',
+        tag: '第三段｜轉（約 30% 拉開級分關鍵）',
+        title: '深入闡述「個人想法與雙面思辨」',
+        color: 'border-purple-300 bg-purple-50/40',
+        tip: '跳脫「從眾一定不好」的單一觀點！試著區分「良性順應（秩序與合作）」與「盲目從眾（是非不分）」，並提出具體的因應之道。',
+        example: '平心而論，從眾並非一無是處。在陌生環境中，觀察並順應他人的舉動，能幫助我們快速融入團體、維持排隊與交通等公共秩序；然而，一旦涉及是非對錯、價值判斷或可能傷害他人時，盲目跟從便會釀成難以挽回的過錯。因此，在隨波逐流之前，我們更需要按下心裡的「暫停鍵」，多一分查證與質疑。',
+        pitfall: '❌ 避雷：避免只喊「大家要有主見」的空洞口號，要說出「怎麼分辨、怎麼做到」。',
+        placeholder: '寫下你的深入見解（例如如何區分良性順應與盲目從眾）……'
+      },
+      {
+        id: 'p4',
+        tag: '第四段｜合（約 15%）',
+        title: '總結收束 × 自我期許',
+        color: 'border-slate-300 bg-slate-50/80',
+        tip: '簡短有力地呼應開頭的實驗啟示，表達對自己在群體中保有清醒與勇氣的期許。',
+        example: '群體的聲音往往洪亮，卻未必等同於真理。兩項實驗宛如一面鏡子，照見了人性的脆弱與盲點。期許自己未來身處喧囂的群眾之中，仍能傾聽內心的聲音，既懂得與人合作，也擁有在必要時刻勇敢說「不」的清醒與底氣。',
+        pitfall: '❌ 避雷：結尾切忌草率收尾，保持 3～4 句有餘韻的總結最穩當。',
+        placeholder: '寫下你的結尾期許與總結……'
+      }
+    ];
+
+    function renderScaffold() {
+      const container = document.getElementById('scaffold-cards');
+      if (!container) return;
+      container.innerHTML = scaffoldData.map(p => `
+        <div class="rounded-2xl border-2 ${p.color} p-4 sm:p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs sm:text-sm font-black tracking-wider text-blue-800">${p.tag}</span>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">${p.title}</h3>
+            </div>
+            <button type="button" onclick="toggleExample('${p.id}')"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-white border-2 border-slate-300 text-sm font-bold text-slate-800 hover:bg-blue-100 transition self-start sm:self-auto">
+              👀 看六級分示範與避雷
+            </button>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 font-medium">${p.tip}</p>
+
+          <div id="ex-${p.id}" class="hidden p-4 rounded-xl bg-white border-2 border-blue-200 text-sm sm:text-base space-y-2.5 fade-in">
+            <p class="text-slate-900 leading-relaxed"><strong class="text-blue-800">✨ 六級分示範：</strong>${p.example}</p>
+            <p class="text-rose-700 font-bold">${p.pitfall}</p>
+          </div>
+
+          <textarea id="outline-${p.id}" rows="2" placeholder="${p.placeholder}"
+            class="w-full p-3.5 text-base rounded-xl border-2 border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+      `).join('');
+    }
+
+    function toggleExample(id) {
+      const el = document.getElementById('ex-' + id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function copyOutline() {
+      const lines = scaffoldData.map(p => {
+        const val = document.getElementById('outline-' + p.id)?.value.trim() || '（尚未填寫）';
+        return `${p.tag} ${p.title}\n→ ${val}`;
+      });
+      const fullText = `【〈從眾效應〉四段寫作大綱】\n\n` + lines.join('\n\n');
+      copyToClipboard(fullText, '已彙整並複製四段寫作大綱！');
+    }
+
+    // ---------- 7. 扣題自檢表 ----------
+    const checklistData = [
+      '我已用自己的話「分析歸納」兩項實驗的共通之處（從眾效應），沒有過度抄寫實驗過程。',
+      '我有舉出至少 1 個具體的「個人經驗或社會見聞」作為例證，並寫出細節與感受。',
+      '我有清楚闡述「個人的想法與見解」，而不是只停留在說故事或喊口號。',
+      '我有嘗試展現思辨深度（例如區分良性順應與盲目從眾，或提出具體的面對方法）。',
+      '我已確認文章分段清楚（建議四段），且沒有洩漏私人身分、沒有使用詩歌體。'
+    ];
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      if (!container) return;
+      container.innerHTML = checklistData.map((text) => `
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50/70 cursor-pointer transition min-h-[52px]">
+          <input type="checkbox" onchange="updateChecklist()" class="check-item mt-1 w-6 h-6 accent-blue-700 rounded shrink-0" />
+          <span class="text-base sm:text-lg font-medium text-slate-900 leading-snug">${text}</span>
+        </label>
+      `).join('');
+    }
+
+    function updateChecklist() {
+      const items = document.querySelectorAll('.check-item');
+      const total = items.length;
+      const checked = Array.from(items).filter(c => c.checked).length;
+      const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+      const percentEl = document.getElementById('check-percent');
+      const barEl = document.getElementById('check-bar');
+      const fbEl = document.getElementById('check-feedback');
+
+      if (percentEl) percentEl.textContent = percent + '%';
+      if (barEl) barEl.style.width = percent + '%';
+
+      if (fbEl) {
+        if (percent === 100) {
+          fbEl.className = 'mt-6 p-5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-950 font-black text-base sm:text-lg';
+          fbEl.textContent = '🎉 滿分準備！三大寫作任務完整扣題，兼具具體實例與思辨深度，準備好衝刺六級分了！';
+        } else if (percent >= 60) {
+          fbEl.className = 'mt-6 p-5 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-950 font-bold text-base sm:text-lg';
+          fbEl.textContent = '👍 結構已經很穩固囉！把剩下的項目補齊，文章的說服力會更上一層樓。';
+        } else {
+          fbEl.className = 'mt-6 p-5 rounded-2xl bg-slate-100 text-slate-800 font-bold text-base sm:text-lg';
+          fbEl.textContent = '💪 繼續加油！可以回到前面三個分頁，再確認一次實驗共通處與生活實例喔。';
+        }
+      }
+    }
+
+    // ---------- 8. 共用複製提示 ----------
+    function copyToClipboard(text, message) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+      } else {
+        fallbackCopy(text, message);
+      }
+    }
+
+    function fallbackCopy(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (e) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // ---------- 初始化 ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+      renderChips();
+      renderScaffold();
+      renderChecklist();
+    });
+  </script>
+</body>
+</html>
